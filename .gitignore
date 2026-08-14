@@ -1,0 +1,14 @@
+# Captured output
+capture.csv
+capture.json
+capture.pcap
+*.csv
+*.json
+*.pcap
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
