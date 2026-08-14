@@ -14,9 +14,11 @@ Usage:
 import argparse
 import csv
 import json
+import random
 import signal
+import socket
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime
 
 try:
@@ -108,8 +110,6 @@ class PacketProbe:
     def run_demo(self, total=500):
         """Feed synthetic packets through the same pipeline, offline."""
         self.started_at = datetime.now()
-        from scapy.all import IP, TCP, UDP, ICMP, Ether
-        import random
 
         network = "192.168.1."
         for _ in range(total):
@@ -203,7 +203,7 @@ class PacketProbe:
     @staticmethod
     def _service_for(port):
         try:
-            return socket_getservbyport(port)
+            return socket.getservbyport(port)
         except Exception:
             return "Unknown"
 
@@ -249,7 +249,7 @@ class PacketProbe:
         out = [
             "",
             p.bold("=" * 52),
-            p.bold("   PacketProbe — Session Summary"),
+            p.bold("   PacketProbe - Session Summary"),
             p.bold("=" * 52),
             f"  Captured packets     : {total}",
             f"  Bytes inspected      : {self.bytes_seen:,}",
@@ -273,6 +273,12 @@ class PacketProbe:
                 5,
                 transform=lambda port: f"{port} ({self._service_for(port)})" if port else "N/A",
             ),
+            "",
+            p.bold("  Top services"),
+            self._top(self.services),
+            "",
+            p.bold("  Top TCP flags"),
+            self._top(self.tcp_flags),
             p.bold("=" * 52),
             "",
         ]
@@ -320,17 +326,6 @@ class PacketProbe:
             "bytes": self.bytes_seen,
             "protocols": dict(self.protocols),
         }
-
-
-# ---------------------------------------------------------------------------
-# Small indirection so the module imports without a socket name clash
-# ---------------------------------------------------------------------------
-
-import socket as _socket
-
-
-def socket_getservbyport(port):
-    return _socket.getservbyport(port)
 
 
 # ---------------------------------------------------------------------------
